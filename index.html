@@ -1,0 +1,23 @@
+<canvas id="c" width="100%" height="100%"></canvas>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const socket=io();
+let me={x:50,y:50,id:null},players={},en={x:200,y:200};
+socket.on('init',d=>{me.id=d.id; players=d.p; en=d.en; draw();});
+socket.on('u',d=>players[d.id]={...players[d.id],x:d.x,y:d.y});
+socket.on('upd',d=>{players=d.p; en=d.en; draw();});
+function draw(){
+  ctx.clearRect(0,0,c.width,c.height);
+  for(let id in players){
+    ctx.fillStyle=id==me.id?'blue':'green';
+    ctx.beginPath(); ctx.arc(players[id].x,players[id].y,10,0,Math.PI*2); ctx.fill();
+  }
+  ctx.fillStyle='red'; ctx.beginPath(); ctx.arc(en.x,en.y,15,0,Math.PI*2); ctx.fill();
+}
+c.onmousemove=e=>{
+  let r=c.getBoundingClientRect();
+  me.x=e.clientX-r.left; me.y=e.clientY-r.top;
+  socket.emit('m',{x:me.x,y:me.y});
+};
+</script>
